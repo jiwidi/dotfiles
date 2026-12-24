@@ -11,6 +11,9 @@ export LANGUAGE=en_US.UTF-8
 # Load dotfiles directory path
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/projects/github/dotfiles}"
 
+# Personal scripts (git-sync, vip, disk-clean, etc.)
+export PATH="$DOTFILES_DIR/bin:$PATH"
+
 # Load local environment if it exists
 [ -f "$HOME/.local/bin/env" ] && source "$HOME/.local/bin/env"
 

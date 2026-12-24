@@ -1,0 +1,61 @@
+#!/usr/bin/env zsh
+# disk-clean: delete dev caches, build output, project venvs and Docker data.
+# Asks before each step. Use -y to answer yes to all steps.
+setopt pipe_fail
+
+PROJECTS=$HOME/projects
+YES=false
+[[ $1 == -y ]] && YES=true
+
+free_space() { df -h /System/Volumes/Data | awk 'NR==2 {print $4}' }
+size() { du -sch "$@" 2>/dev/null | tail -1 | cut -f1 }
+
+ask() {
+  print -n "\n==> $1 [y/N] "
+  if $YES; then print y; return 0; fi
+  read -q; local answer=$?
+  print
+  return $answer
+}
+
+remove() {
+  local label=$1; shift
+  if (( ! $# )); then print "\n==> $label: nothing to delete"; return; fi
+  ask "$label: $(size "$@") in $# paths. Delete?" && rm -rf -- "$@"
+}
+
+find_dirs() { find $PROJECTS \( "$@" \) -type d -prune 2>/dev/null }
+
+print "Free space before: $(free_space)"
+
+if (( $+commands[go] )); then
+  ask "1. Go module and build caches: $(size $(go env GOMODCACHE GOCACHE)). Delete?" &&
+    go clean -modcache -cache
+fi
+
+if (( $+commands[uv] )); then
+  ask "2. uv cache: $(size $(uv cache dir)). Delete?" && uv cache clean
+fi
+
+rust_targets=()
+for dir in ${(f)"$(find_dirs -name target)"}; do
+  [[ -f ${dir:h}/Cargo.toml ]] && rust_targets+=($dir)
+done
+remove "3. Rust target folders" $rust_targets
+
+remove "4. gcloud logs" ~/.config/gcloud/logs/*(N)
+
+remove "5. App caches" ~/.npm/_cacache(N) ~/.cache/chrome-devtools-mcp(N) \
+  ~/Library/Caches/{Google,ms-playwright,ms-playwright-go,com.microsoft.VSCode.ShipIt,com.tinyspeck.slackmacgap.ShipIt}(N)
+
+remove "6. Project .venv and node_modules folders" ${(f)"$(find_dirs -name .venv -o -name node_modules)"}
+
+if docker info >/dev/null 2>&1; then
+  docker system df
+  ask "7. Docker: delete all unused images, containers, build cache and volumes?" &&
+    docker system prune --all --volumes --force
+else
+  print "\n==> 7. Docker is not running. Start Docker Desktop, then run this step again."
+fi
+
+print "\nFree space after: $(free_space)"
