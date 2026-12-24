@@ -78,7 +78,7 @@ defaults write -g com.apple.swipescrolldirection -bool false
 
 info "Setting trackpad & mouse speed"
 defaults write -g com.apple.trackpad.scaling 2
-defaults write -g com.apple.mouse.scaling 2
+defaults write -g com.apple.mouse.scaling 2.5
 
 echo ""
 echo "🔒 Security & Privacy"
@@ -98,9 +98,9 @@ info "Showing external drives and removable media on desktop"
 defaults write com.apple.finder ShowExternalHardDrivesOnDesktop -bool true
 defaults write com.apple.finder ShowRemovableMediaOnDesktop -bool true
 
-info "Showing status bar and path bar"
+info "Showing status bar and hiding path bar"
 defaults write com.apple.finder ShowStatusBar -bool true
-defaults write com.apple.finder ShowPathbar -bool true
+defaults write com.apple.finder ShowPathbar -bool false
 
 info "Displaying full POSIX path as window title"
 defaults write com.apple.finder _FXShowPosixPathInTitle -bool true
@@ -122,8 +122,8 @@ sudo chflags nohidden /Volumes
 
 echo ""
 echo "🏠 Dock & Menu Bar"
-info "Setting Dock icon size to 60 pixels"
-defaults write com.apple.dock tilesize -int 60
+info "Setting Dock icon size to 67 pixels"
+defaults write com.apple.dock tilesize -int 67
 
 info "Enabling auto-hide Dock"
 defaults write com.apple.dock autohide -bool true

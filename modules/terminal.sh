@@ -16,6 +16,8 @@ install_terminal() {
     fi
     debug "macOS check passed"
     
+    brew_install "font-hack-nerd-font" true
+
     # Install terminal profile
     debug "Setting up terminal profile..."
     setup_terminal_profile
@@ -73,8 +75,8 @@ setup_terminal_profile() {
     cat << 'EOF'
 
 📋 Terminal Configuration Tips:
-• The profile includes Dracula-inspired colors with SF Mono font
-• Consider enabling "Use Option as Meta key" in Terminal preferences
+• The profile includes Dracula-inspired colors with Hack Nerd Font Mono
+• The profile uses Option as the Meta key
 • For best experience with modern terminal tools, ensure your Terminal supports:
   - 256 colors
   - True color (if available)

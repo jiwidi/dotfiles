@@ -11,9 +11,6 @@ install_aerospace() {
     # Install AeroSpace via Homebrew
     brew_install "nikitabobko/tap/aerospace" true
 
-    # Install borders (window borders for tiling WM)
-    brew_install "felixkratz/formulae/borders"
-
     # Create AeroSpace config directory
     info "Setting up AeroSpace configuration..."
     debug "Creating config directory..."
@@ -44,19 +41,6 @@ install_aerospace() {
     debug "Source file exists, creating symlink..."
     create_symlink "$config_source" "${aerospace_config_dir}/aerospace.toml"
     debug "Symlink created successfully"
-
-    # Start borders service (optional)
-    debug "Starting borders service check..."
-    info "Checking borders service..."
-    if pgrep -x "borders" > /dev/null 2>&1; then
-        info "Borders is already running"
-    elif brew services list 2>/dev/null | grep -q "borders.*started"; then
-        info "Borders service already started"
-    else
-        info "Starting borders service..."
-        timeout 5 brew services start borders >/dev/null 2>&1 && info "Borders service started" || warning "Could not start borders service (optional)"
-    fi
-    debug "Borders service check completed"
 
     # Start AeroSpace (optional - it will auto-start on login due to config)
     debug "Starting AeroSpace check..."
