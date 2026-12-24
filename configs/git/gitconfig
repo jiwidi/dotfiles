@@ -20,7 +20,7 @@
 	
 [core]
 	excludesfile = ~/.gitignore_global
-	editor = code --wait
+	editor = vim
 	compression = -1
 	autocrlf = input
 	whitespace = trailing-space,space-before-tab
@@ -59,14 +59,10 @@
 [submodule]
 	fetchJobs = 4
 	
-[commit]
-	template = ~/.git_commit_template
-	
 [log]
 	showSignature = false
 	
 [pull]
-	ff = only
 	rebase = false
 	
 [init]

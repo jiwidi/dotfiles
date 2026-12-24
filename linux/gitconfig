@@ -3,6 +3,7 @@
 	please = push --force-with-lease
 	commend = commit --amend --no-edit
 [core]
+	editor = vim
 	autocrlf = input
 	whitespace = trailing-space,space-before-tab
 [help]
@@ -15,7 +16,7 @@
 [push]
 	autoSetupRemote = true
 [pull]
-	ff = only
+	rebase = false
 [init]
 	defaultBranch = main
 [branch]

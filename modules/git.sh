@@ -43,11 +43,9 @@ setup_git_config() {
     # Link configuration files directly from dotfiles
     local git_config_source="$DOTFILES_DIR/configs/git/gitconfig"
     local gitignore_source="$DOTFILES_DIR/configs/git/gitignore_global"
-    local template_source="$DOTFILES_DIR/configs/git/git_commit_template"
     
     create_symlink "$git_config_source" "${HOME}/.gitconfig.local"
     create_symlink "$gitignore_source" "${HOME}/.gitignore_global"
-    create_symlink "$template_source" "${HOME}/.git_commit_template"
     
     # Include local config in main gitconfig
     git config --global include.path "~/.gitconfig.local"
