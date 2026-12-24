@@ -1,0 +1,62 @@
+DOTFILES_DIR="${${(%):-%x}:A:h}"
+
+export LANG="${LANG:-C.UTF-8}"
+typeset -U path
+path=("$HOME/.local/bin" $path)
+
+if (( $+commands[code] )); then
+  export EDITOR="code --wait"
+else
+  export EDITOR=vim
+fi
+export VISUAL="$EDITOR"
+export LESS="-R -F -X"
+export BAT_THEME=Dracula
+
+HISTSIZE=10000
+SAVEHIST=10000
+HISTFILE="$HOME/.zsh_history"
+setopt HIST_VERIFY HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE SHARE_HISTORY EXTENDED_HISTORY
+setopt AUTO_CD CORRECT NO_CASE_GLOB NUMERIC_GLOB_SORT EXTENDED_GLOB
+
+bindkey -e
+autoload -Uz compinit && compinit
+
+github() { cd "$HOME/projects/github/${1:-}" }
+
+alias c="clear"
+alias rm="rm -i"
+alias cp="cp -i"
+alias mv="mv -i"
+alias grep="grep --color=auto"
+
+if (( $+commands[eza] )); then
+  alias ls="eza --icons"
+  alias ll="eza --icons -l"
+  alias la="eza --icons -la"
+  alias l="eza --icons -lah"
+fi
+(( $+commands[bat] )) && alias cat="bat"
+(( $+commands[delta] )) && export GIT_PAGER=delta
+
+if (( $+commands[fzf] )); then
+  export FZF_DEFAULT_OPTS="--color=fg:#f8f8f2,hl:#bd93f9,fg+:#f8f8f2,hl+:#bd93f9,info:#ffb86c,prompt:#8be9fd,pointer:#ff79c6,marker:#ff79c6,spinner:#ffb86c,header:#6272a4"
+  if (( $+commands[fd] )); then
+    export FZF_DEFAULT_COMMAND="fd --type f --hidden --follow --exclude .git"
+    export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+    export FZF_ALT_C_COMMAND="fd --type d --hidden --follow --exclude .git"
+  fi
+  eval "$(fzf --zsh 2>/dev/null || command cat /usr/share/doc/fzf/examples/key-bindings.zsh 2>/dev/null)"
+fi
+
+if (( $+commands[starship] )); then
+  export STARSHIP_CONFIG="${DOTFILES_DIR:h}/configs/starship/starship.toml"
+  eval "$(starship init zsh)"
+fi
+
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#6272a4"
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+  [[ -r /usr/share/$plugin/$plugin.zsh ]] && source /usr/share/$plugin/$plugin.zsh
+done
+unset plugin

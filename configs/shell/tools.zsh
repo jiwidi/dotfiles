@@ -2,6 +2,9 @@
 
 # Tool configurations for modern CLI tools
 
+# === uv (Python) ===
+export PATH="$HOME/.local/bin:$PATH"
+
 # === eza (better ls - modern exa replacement) ===
 if command -v eza > /dev/null 2>&1; then
     alias ls="eza --icons"

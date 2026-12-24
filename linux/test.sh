@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+[ $# -gt 0 ] || set -- ubuntu:24.04 debian:12 debian:13
+
+run_image() {
+	docker run --rm -i -v "$dir:/src:ro" "$1" bash -s <<'CONTAINER'
+set -euo pipefail
+trap 'echo "FAIL: line $LINENO"' ERR
+export HOME=/root
+mkdir -p ~/projects/github
+cp -r /src ~/projects/github/dotfiles
+cd ~/projects/github/dotfiles
+rm -rf .git
+if echo n | script -qec "sh install.sh" /dev/null >/tmp/declined; then exit 1; fi
+grep -q "Detected .* Install the Linux dotfiles" /tmp/declined
+[ ! -e ~/.zshrc ]
+if sh install.sh </dev/null >/dev/null 2>&1; then exit 1; fi
+echo 'export KEEP_ME=1' >~/.zshrc
+for run in 1 2; do
+	sh install.sh -y </dev/null >/tmp/log 2>&1 || { tail -30 /tmp/log; exit 1; }
+done
+grep '^Warning: this' /tmp/log || true
+
+[ "$(grep -c dotfiles/linux/zshrc ~/.zshrc)" = 1 ]
+grep -q KEEP_ME ~/.zshrc
+[ "$(git config --global --get-all include.path | wc -l)" = 1 ]
+[ "$(git config --includes alias.co)" = checkout ]
+[ "$(PATH="$HOME/.local/bin:$PATH" python3 -c "import pyexpat, ssl, sys; print(sys.base_prefix)" | grep -c /uv/python/)" = 1 ]
+[ "$(getent passwd root | cut -d: -f7)" = "$(command -v zsh)" ]
+
+cat >/tmp/check.zsh <<'ZSH'
+(( $+commands[bat] && $+commands[fd] && $+commands[starship] && $+commands[uv] )) || echo "missing command" >&2
+(( $+functions[starship_precmd] || $+functions[prompt_starship_precmd] )) || echo "no prompt" >&2
+(( $+functions[_zsh_autosuggest_start] && $+functions[_zsh_highlight] )) || echo "no plugins" >&2
+github dotfiles && [[ $PWD == */dotfiles ]] || echo "github failed" >&2
+starship prompt >/dev/null
+[[ $commands[python3] == $HOME/.local/bin/python3 ]] || echo "python3 is not from uv" >&2
+echo done >/tmp/finished
+ZSH
+TERM=xterm-256color script -qec "zsh -ic 'source /tmp/check.zsh' 2>/tmp/errors" /dev/null >/dev/null </dev/null
+[ -f /tmp/finished ]
+[ ! -s /tmp/errors ] || { cat /tmp/errors; exit 1; }
+echo "PASS"
+CONTAINER
+}
+
+pids=()
+for image in "$@"; do
+	{ run_image "$image" 2>&1 | sed "s|^|$image: |"; } &
+	pids+=($!)
+done
+status=0
+for pid in "${pids[@]}"; do wait "$pid" || status=1; done
+exit "$status"

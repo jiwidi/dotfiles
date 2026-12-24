@@ -1,0 +1,31 @@
+[alias]
+	co = checkout
+	please = push --force-with-lease
+	commend = commit --amend --no-edit
+[core]
+	autocrlf = input
+	whitespace = trailing-space,space-before-tab
+[help]
+	autocorrect = 1
+[diff]
+	colorMoved = default
+[grep]
+	extendRegexp = true
+	lineNumber = true
+[push]
+	autoSetupRemote = true
+[pull]
+	ff = only
+[init]
+	defaultBranch = main
+[branch]
+	sort = -committerdate
+[tag]
+	sort = version:refname
+[rerere]
+	enabled = true
+[delta]
+	navigate = true
+	side-by-side = true
+	line-numbers = true
+	syntax-theme = Dracula

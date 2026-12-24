@@ -13,7 +13,7 @@ $git_state\
 $python\
 $nodejs\
 $rust\
-$go\
+$golang\
 $package\
 $docker_context\
 $cmd_duration\

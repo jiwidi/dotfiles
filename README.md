@@ -1,6 +1,26 @@
 # Dotfiles
 
-A clean, modular macOS dotfiles setup with zsh-based installation scripts.
+Dotfiles for macOS, Debian and Ubuntu.
+
+```sh
+curl -fsSL https://jaimefh.com/dotfiles/install.sh | sh
+```
+
+The script detects the platform and asks for confirmation. Then it clones this repository to `~/projects/github/dotfiles` and starts the installer for that platform. Add `-s -- -y` after `sh` to skip the confirmation. On macOS, `-y` also accepts all modules.
+
+## Linux
+
+All Linux files are in `linux/`. Linux and macOS share `configs/starship/starship.toml`. The Linux installer:
+
+- installs packages with `apt-get`, and shows a warning for each package that the distribution does not have
+- installs Starship, uv and the default Python of uv in `~/.local/bin`
+- adds one `source` line to `~/.zshrc`, and does not change the rest of the file
+- adds `include.path` and `core.excludesFile` to `~/.gitconfig`
+- sets zsh as the default shell
+
+To test it in containers, run `linux/test.sh`. The test requires Docker.
+
+The other sections of this file are for macOS.
 
 ## Features
 
@@ -18,6 +38,7 @@ This dotfiles setup includes configurations for:
 - **📊 SketchyBar** - Custom status bar with system info
 - **⭐ Starship** - Cross-shell prompt with git integration
 - **🛠 System** - Useful utility functions and shell improvements
+- **🐍 uv** - Python manager, with its Python as the default `python3`
 - **💻 Terminal** - Custom Terminal.app profile
 
 ## Installation
@@ -46,7 +67,9 @@ Install specific components:
 
 ```
 dotfiles/
-├── install.sh              # Master install script
+├── install.sh              # Detects the platform and starts its installer
+├── install-macos.sh        # macOS installer
+├── linux/                  # Linux installer and configuration
 ├── lib/                    # Shared utilities
 │   ├── utils.sh           # Common functions
 │   └── brew.sh            # Homebrew management
@@ -73,7 +96,8 @@ dotfiles/
     ├── sketchybar.sh
     ├── starship.sh
     ├── system.sh
-    └── terminal.sh
+    ├── terminal.sh
+    └── uv.sh
 ```
 
 ## Features
