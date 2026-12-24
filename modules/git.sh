@@ -22,24 +22,6 @@ install_git() {
 setup_git_config() {
     info "Setting up Git configuration..."
     
-    # Get user information
-    local git_user_name git_user_email
-    
-    git_user_name=$(git config --global user.name 2>/dev/null)
-    git_user_email=$(git config --global user.email 2>/dev/null)
-    
-    if [[ -z "$git_user_name" ]]; then
-        printf "Git user name: "
-        read -r git_user_name
-        git config --global user.name "$git_user_name"
-    fi
-    
-    if [[ -z "$git_user_email" ]]; then
-        printf "Git user email: "
-        read -r git_user_email
-        git config --global user.email "$git_user_email"
-    fi
-    
     # Link configuration files directly from dotfiles
     local git_config_source="$DOTFILES_DIR/configs/git/gitconfig"
     local gitignore_source="$DOTFILES_DIR/configs/git/gitignore_global"
@@ -48,7 +30,13 @@ setup_git_config() {
     create_symlink "$gitignore_source" "${HOME}/.gitignore_global"
     
     # Include local config in main gitconfig
-    git config --global include.path "~/.gitconfig.local"
+    git config --global --replace-all include.path "~/.gitconfig.local" '^~/\.gitconfig\.local$'
+
+    if [[ -z "$(git config --global user.email)" ]]; then
+        warning "Git has no identity. Run:"
+        info "  git config --global user.name <name>"
+        info "  git config --global user.email <email>"
+    fi
     
     success "Git configuration files linked"
 }

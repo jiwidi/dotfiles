@@ -61,6 +61,12 @@ brew_install() {
         return 1
     fi
 
+    if [[ "$package" == */* ]]; then
+        local kind="--formula"
+        [[ "$cask" == "true" ]] && kind="--cask"
+        brew tap "${package%/*}" && brew trust "$kind" "$package" || warning "Homebrew did not trust $package"
+    fi
+
     if [[ "$cask" == "true" ]]; then
         if ! brew list --cask "$package" &> /dev/null; then
             info "Installing $package (cask)..."

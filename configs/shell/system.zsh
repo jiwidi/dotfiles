@@ -2,6 +2,13 @@
 
 # System utility functions and configurations
 
+if ! command -v brew > /dev/null 2>&1; then
+    for brew_path in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+        [[ -x "$brew_path" ]] && eval "$("$brew_path" shellenv)" && break
+    done
+    unset brew_path
+fi
+
 # Source system utility functions directly
 [ -f "$DOTFILES_DIR/scripts/system/system_functions.sh" ] && source "$DOTFILES_DIR/scripts/system/system_functions.sh"
 

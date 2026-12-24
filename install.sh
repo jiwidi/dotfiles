@@ -22,6 +22,15 @@ confirm_platform() {
 }
 
 install_git() {
+	if [ "$platform" = macOS ] && ! xcode-select -p >/dev/null 2>&1; then
+		echo "Git requires the Command Line Tools. The Homebrew installer installs them."
+		homebrew="$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+		if (: </dev/tty) 2>/dev/null; then
+			/bin/bash -c "$homebrew" </dev/tty
+		else
+			NONINTERACTIVE=1 /bin/bash -c "$homebrew"
+		fi
+	fi
 	! command -v git >/dev/null || return 0
 	if ! command -v apt-get >/dev/null; then
 		echo "Error: git is not installed. Install git, then run this script again." >&2
@@ -30,7 +39,7 @@ install_git() {
 	sudo=sudo
 	[ "$(id -u)" -ne 0 ] || sudo=
 	$sudo apt-get update -q
-	$sudo apt-get install -yq git
+	$sudo apt-get install -yq ca-certificates git
 }
 
 run() {

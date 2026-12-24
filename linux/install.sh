@@ -3,7 +3,7 @@ set -euo pipefail
 
 dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 packages=(
-	bat btop curl eza fd-find fzf gh git git-delta jq ripgrep tmux vim wget zsh
+	bat btop ca-certificates curl eza fd-find fzf gh git git-delta jq ripgrep tmux vim wget zsh
 	zsh-autosuggestions zsh-syntax-highlighting
 )
 
@@ -44,7 +44,8 @@ install_uv_python() {
 		curl -fsSL https://astral.sh/uv/install.sh |
 			env UV_INSTALL_DIR="$HOME/.local/bin" UV_NO_MODIFY_PATH=1 sh
 	fi
-	"$uv" python install --default --preview-features python-install-default
+	"$uv" python install --default --preview-features python-install-default ||
+		echo "Warning: uv did not replace the python3 in ~/.local/bin"
 }
 
 configure_git() {

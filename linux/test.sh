@@ -18,9 +18,17 @@ grep -q "Detected .* Install the Linux dotfiles" /tmp/declined
 [ ! -e ~/.zshrc ]
 if sh install.sh </dev/null >/dev/null 2>&1; then exit 1; fi
 echo 'export KEEP_ME=1' >~/.zshrc
+snapshot() {
+	find ~ -path "$HOME/.cache" -prune -o \( -type f -o -type l \) -print0 | sort -z |
+		while IFS= read -r -d '' file; do
+			echo "$file $(readlink "$file" || md5sum <"$file")"
+		done
+}
 for run in 1 2; do
 	sh install.sh -y </dev/null >/tmp/log 2>&1 || { tail -30 /tmp/log; exit 1; }
+	snapshot >"/tmp/snapshot$run"
 done
+diff /tmp/snapshot1 /tmp/snapshot2
 grep '^Warning: this' /tmp/log || true
 
 [ "$(grep -c dotfiles/linux/zshrc ~/.zshrc)" = 1 ]

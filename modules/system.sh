@@ -62,27 +62,7 @@ setup_shell_config() {
     fi
     debug "Projects directory setup completed"
     
-    # Create .inputrc for better readline behavior
-    debug "Creating .inputrc file..."
-    cat > "${HOME}/.inputrc" << 'EOF'
-# Better readline behavior
-set completion-ignore-case on
-set completion-map-case on
-set show-all-if-ambiguous on
-set show-all-if-unmodified on
-set visible-stats on
-set page-completions off
-set completion-query-items 200
-
-# History search
-"\e[A": history-search-backward
-"\e[B": history-search-forward
-
-# Better word navigation
-"\e[1;5C": forward-word
-"\e[1;5D": backward-word
-EOF
-    debug ".inputrc file created"
+    create_symlink "$DOTFILES_DIR/configs/shell/inputrc" "${HOME}/.inputrc"
     
     # Create .hushlogin to suppress login message
     debug "Creating .hushlogin file..."

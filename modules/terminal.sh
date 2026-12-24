@@ -43,6 +43,11 @@ setup_terminal_profile() {
     fi
     debug "Profile file found"
     
+    if defaults export com.apple.Terminal - | plutil -extract "Window Settings.$profile_name" xml1 -o /dev/null - > /dev/null 2>&1; then
+        info "Terminal profile '$profile_name' is already installed"
+        return 0
+    fi
+
     # Import the terminal profile
     info "Importing Terminal profile: $profile_name"
     open "$profile_source"

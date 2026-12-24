@@ -1,0 +1,16 @@
+# Better readline behavior
+set completion-ignore-case on
+set completion-map-case on
+set show-all-if-ambiguous on
+set show-all-if-unmodified on
+set visible-stats on
+set page-completions off
+set completion-query-items 200
+
+# History search
+"\e[A": history-search-backward
+"\e[B": history-search-forward
+
+# Better word navigation
+"\e[1;5C": forward-word
+"\e[1;5D": backward-word

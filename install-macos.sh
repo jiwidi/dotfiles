@@ -78,9 +78,6 @@ main() {
     # Check for required commands
     check_requirements
     
-    # Backup existing configurations
-    backup_existing_configs
-    
     # Install modules
     if [[ $# -eq 0 ]]; then
         # Install all modules with prompts
@@ -156,19 +153,25 @@ show_installation_summary() {
     fi
 }
 
+load_homebrew() {
+    local brew_path
+    command -v brew > /dev/null && return
+    for brew_path in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+        if [[ -x "$brew_path" ]]; then
+            eval "$("$brew_path" shellenv)"
+            return
+        fi
+    done
+}
+
 check_requirements() {
     info "Checking requirements..."
 
-    # Check for Homebrew
+    load_homebrew
     if ! command -v brew &> /dev/null; then
         warning "Homebrew not found. Installing Homebrew..."
         if /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; then
-            # Add Homebrew to PATH for Apple Silicon Macs
-            if [[ -d "/opt/homebrew" ]]; then
-                eval "$(/opt/homebrew/bin/brew shellenv)"
-            elif [[ -d "/usr/local" ]]; then
-                eval "$(/usr/local/bin/brew shellenv)"
-            fi
+            load_homebrew
             success "Homebrew installed successfully"
         else
             error "Failed to install Homebrew. Some modules may fail."
@@ -179,54 +182,6 @@ check_requirements() {
     fi
 
     success "Requirements check complete"
-}
-
-backup_existing_configs() {
-    info "Creating backup of existing configurations..."
-    
-    local backup_dir="${HOME}/.dotfiles_backup_$(date +%Y%m%d_%H%M%S)"
-    
-    # List of config files/directories to backup
-    local configs=(
-        ".config/aerospace"
-        ".config/bat"
-        ".config/htop"
-        ".config/sketchybar"
-        ".config/starship"
-        ".gitconfig"
-        ".gitignore_global"
-        ".bashrc"
-        ".bash_profile"
-        ".zshrc"
-        # Backup old dotfiles configs if they exist
-        ".system_config"
-        ".git_config"
-        ".exa_config"
-        ".bat_config"
-        ".fzf_config"
-        ".fd_config"
-        ".starship_init"
-        ".system_functions"
-        ".git_functions"
-        ".macos_config"
-        ".brew_wrapper"
-    )
-    
-    mkdir -p "$backup_dir"
-    
-    local path
-    for config in "${configs[@]}"; do
-        path="${HOME}/${config}"
-        if [[ -e "$path" ]]; then
-            cp -r "$path" "$backup_dir/" 2>/dev/null || true
-        fi
-    done
-    
-    if [[ -n "$(ls -A "$backup_dir" 2>/dev/null)" ]]; then
-        success "Backup created at: $backup_dir"
-    else
-        command rm -rf "$backup_dir" 2>/dev/null || /bin/rm -rf "$backup_dir"
-    fi
 }
 
 install_module_with_prompt() {

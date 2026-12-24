@@ -1,0 +1,5 @@
+# bat configuration
+--theme="Dracula"
+--style="numbers,changes,header"
+--wrap="auto"
+--pager="less -FR"

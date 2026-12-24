@@ -18,7 +18,7 @@ All Linux files are in `linux/`. Linux and macOS share `configs/starship/starshi
 - adds `include.path` and `core.excludesFile` to `~/.gitconfig`
 - sets zsh as the default shell
 
-To test it in containers, run `linux/test.sh`. The test requires Docker.
+To test it in containers, run `linux/test.sh`. The test requires Docker. To test the macOS installer in a temporary home folder with stub commands, run `./test-macos.sh`.
 
 The other sections of this file are for macOS.
 
@@ -106,7 +106,7 @@ dotfiles/
 All install scripts are idempotent - safe to run multiple times without side effects.
 
 ### Backup Protection
-Existing configurations are automatically backed up before installation.
+Before the installer links a configuration file, it renames the existing file to `<file>.backup.<date>`.
 
 ### Shell Integration
 Configurations are automatically sourced in zsh (with bash compatibility).
