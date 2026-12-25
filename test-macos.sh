@@ -18,7 +18,7 @@ chmod +x "$tmp/bin/defaults"
 
 export TMPDIR="$tmp" TMPPREFIX="$tmp/zsh" HOME="$tmp/home" PATH="$tmp/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 echo mine >"$HOME/.inputrc"
-echo mine >"$HOME/.zshrc"
+printf mine >"$HOME/.zshrc"
 echo mine >"$HOME/.config/bat/config"
 git config --global include.path "~/other"
 
@@ -36,10 +36,21 @@ for run in 1 2; do
 done
 
 diff "$tmp/snapshot1" "$tmp/snapshot2"
-for file in .inputrc .zshrc .config/bat/config; do
+for file in .inputrc .config/bat/config; do
 	[ -L "$HOME/$file" ]
 	[ "$(cat "$HOME/$file".backup.*)" = mine ]
 done
+[ ! -L "$HOME/.zshrc" ]
+[ "$(cat "$HOME/.zshrc")" = "mine
+source \"$dir/configs/shell/zshrc\"" ]
 [ "$(git config --global --get-all include.path | sort | tr '\n' ' ')" = "~/.gitconfig.local ~/other " ]
 if grep '^open ' "$tmp/calls"; then exit 1; fi
+
+rm "$HOME/.zshrc"
+ln -s "$dir/configs/shell/zshrc" "$HOME/.zshrc"
+before="$(md5 -q "$dir/configs/shell/zshrc")"
+sandbox-exec -p "$rules" "$dir/install.sh" -y system </dev/null >"$tmp/log3" 2>&1
+[ ! -L "$HOME/.zshrc" ]
+[ "$(cat "$HOME/.zshrc")" = "source \"$dir/configs/shell/zshrc\"" ]
+[ "$(md5 -q "$dir/configs/shell/zshrc")" = "$before" ]
 echo "macOS: PASS"

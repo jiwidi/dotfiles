@@ -160,6 +160,7 @@ add_to_file() {
     local file="$2"
     
     if [[ ! -f "$file" ]] || ! grep -Fxq "$line" "$file"; then
+        [[ -s "$file" && -n "$(tail -c 1 "$file")" ]] && echo >> "$file"
         echo "$line" >> "$file"
         success "Added to $file: $line"
     fi
@@ -187,27 +188,12 @@ source_in_shell() {
 
 # Setup optimized shell configuration
 setup_optimized_shell() {
-    info "Setting up optimized shell configuration..."
-    
-    # Create optimized .zshrc that sources directly from dotfiles
-    local zshrc_source="$DOTFILES_DIR/configs/shell/zshrc"
-    
-    if [[ ! -f "$zshrc_source" ]]; then
-        error "Optimized zshrc not found at $zshrc_source"
-        return 1
+    local line="source \"$DOTFILES_DIR/configs/shell/zshrc\""
+
+    if [[ -L "$HOME/.zshrc" ]]; then
+        rm "$HOME/.zshrc"
     fi
-    
-    # Backup existing .zshrc if it exists and is not our optimized version
-    if [[ -f "$HOME/.zshrc" ]] && ! grep -q "Optimized dotfiles zshrc" "$HOME/.zshrc"; then
-        local backup="$HOME/.zshrc.backup.$(date +%Y%m%d_%H%M%S)"
-        warning "Backing up existing .zshrc to $backup"
-        mv "$HOME/.zshrc" "$backup"
-    fi
-    
-    # Create symlink to optimized zshrc
-    create_symlink "$zshrc_source" "$HOME/.zshrc"
-    
-    success "Optimized shell configuration linked"
+    add_to_file "$line" "$HOME/.zshrc"
 }
 
 # Check if running on macOS

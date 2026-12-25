@@ -109,7 +109,7 @@ All install scripts are idempotent - safe to run multiple times without side eff
 Before the installer links a configuration file, it renames the existing file to `<file>.backup.<date>`.
 
 ### Shell Integration
-Configurations are automatically sourced in zsh (with bash compatibility).
+The installer adds one `source` line to `~/.zshrc`. Put settings for one machine in `~/.zshrc`, not in this repository.
 
 ### macOS Optimized
 Comprehensive macOS system defaults for better performance and usability.
