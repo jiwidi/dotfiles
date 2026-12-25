@@ -2,30 +2,40 @@
 set -euo pipefail
 
 dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo="$(mktemp -d)"
+trap 'rm -rf "$repo"' EXIT
+(cd "$dir" && git ls-files -z | tar --null -T - -cf -) | tar -xf - -C "$repo"
+git -C "$repo" init -q -b master
+git -C "$repo" add -A
+git -C "$repo" -c user.name=test -c user.email=test@example.com -c commit.gpgsign=false commit -qm test
+chmod -R a+rX "$repo"
+
 [ $# -gt 0 ] || set -- ubuntu:24.04 debian:12 debian:13
 
 run_image() {
-	docker run --rm -i -v "$dir:/src:ro" "$1" bash -s <<'CONTAINER'
+	docker run --rm -i -v "$repo:/src:ro" "$1" bash -s <<'CONTAINER'
 set -euo pipefail
 trap 'echo "FAIL: line $LINENO"' ERR
 export HOME=/root
-mkdir -p ~/projects/github
-cp -r /src ~/projects/github/dotfiles
-cd ~/projects/github/dotfiles
-rm -rf .git
-if echo n | script -qec "sh install.sh" /dev/null >/tmp/declined; then exit 1; fi
+cat >/etc/gitconfig <<'GIT'
+[safe]
+	directory = *
+[url "/src"]
+	insteadOf = https://github.com/jiwidi/dotfiles.git
+GIT
+if echo n | script -qec "sh /src/install.sh" /dev/null >/tmp/declined; then exit 1; fi
 grep -q "Detected .* Install the Linux dotfiles" /tmp/declined
 [ ! -e ~/.zshrc ]
-if sh install.sh </dev/null >/dev/null 2>&1; then exit 1; fi
+if sh /src/install.sh </dev/null >/dev/null 2>&1; then exit 1; fi
 echo 'export KEEP_ME=1' >~/.zshrc
 snapshot() {
-	find ~ -path "$HOME/.cache" -prune -o \( -type f -o -type l \) -print0 | sort -z |
+	find ~ \( -path "$HOME/.cache" -o -name .git \) -prune -o \( -type f -o -type l \) -print0 | sort -z |
 		while IFS= read -r -d '' file; do
 			echo "$file $(readlink "$file" || md5sum <"$file")"
 		done
 }
 for run in 1 2; do
-	sh install.sh -y </dev/null >/tmp/log 2>&1 || { tail -30 /tmp/log; exit 1; }
+	sh -s -- -y </src/install.sh >/tmp/log 2>&1 || { tail -30 /tmp/log; exit 1; }
 	snapshot >"/tmp/snapshot$run"
 done
 diff /tmp/snapshot1 /tmp/snapshot2

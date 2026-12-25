@@ -18,7 +18,7 @@ All Linux files are in `linux/`. Linux and macOS share `configs/starship/starshi
 - adds `include.path` and `core.excludesFile` to `~/.gitconfig`
 - sets zsh as the default shell
 
-To test it in containers, run `linux/test.sh`. The test requires Docker. To test the macOS installer in a temporary home folder with stub commands, run `./test-macos.sh`.
+GitHub Actions tests it in Ubuntu 24.04, Debian 12 and Debian 13 containers on each push. To run the same test locally, run `linux/test.sh`. The test requires Docker. To test the macOS installer in a temporary home folder with stub commands, run `./test-macos.sh`.
 
 The other sections of this file are for macOS.
 

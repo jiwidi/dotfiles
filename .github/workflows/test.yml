@@ -1,0 +1,29 @@
+name: test
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -q && sudo apt-get install -yq shellcheck zsh
+      - run: shellcheck -e SC1091,SC2088 install.sh test-macos.sh linux/*.sh
+      - run: |
+          for file in install-macos.sh lib/*.sh modules/*.sh scripts/*/*.sh configs/shell/zshrc configs/shell/*.zsh linux/zshrc bin/disk-clean; do
+            zsh -n "$file"
+          done
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["ubuntu:24.04", "debian:12", "debian:13"]
+    steps:
+      - uses: actions/checkout@v7
+      - run: linux/test.sh ${{ matrix.image }}
