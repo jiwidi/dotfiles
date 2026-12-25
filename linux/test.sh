@@ -10,10 +10,12 @@ git -C "$repo" add -A
 git -C "$repo" -c user.name=test -c user.email=test@example.com -c commit.gpgsign=false commit -qm test
 chmod -R a+rX "$repo"
 
-[ $# -gt 0 ] || set -- ubuntu:24.04 debian:12 debian:13
+[ $# -gt 0 ] || set -- ubuntu:24.04 ubuntu:26.04 debian:12 debian:13
 
 run_image() {
-	docker run --rm -i -v "$repo:/src:ro" "$1" bash -s <<'CONTAINER'
+	local desktop=1
+	[ "$1" != debian:12 ] || desktop=
+	docker run --rm -i -e DESKTOP="$desktop" -v "$repo:/src:ro" "$1" bash -s <<'CONTAINER'
 set -euo pipefail
 trap 'echo "FAIL: line $LINENO"' ERR
 export HOME=/root
@@ -27,6 +29,10 @@ if echo n | script -qec "sh /src/install.sh" /dev/null >/tmp/declined; then exit
 grep -q "Detected .* Install the Linux dotfiles" /tmp/declined
 [ ! -e ~/.zshrc ]
 if sh /src/install.sh </dev/null >/dev/null 2>&1; then exit 1; fi
+if [ "$DESKTOP" ]; then
+	mkdir -p /usr/share/wayland-sessions
+	touch /usr/share/wayland-sessions/test.desktop
+fi
 echo 'export KEEP_ME=1' >~/.zshrc
 snapshot() {
 	find ~ \( -path "$HOME/.cache" -o -name .git \) -prune -o \( -type f -o -type l \) -print0 | sort -z |
@@ -39,7 +45,7 @@ for run in 1 2; do
 	snapshot >"/tmp/snapshot$run"
 done
 diff /tmp/snapshot1 /tmp/snapshot2
-grep '^Warning: this' /tmp/log || true
+grep '^Warning: ' /tmp/log || true
 
 [ "$(grep -c dotfiles/linux/zshrc ~/.zshrc)" = 1 ]
 grep -q KEEP_ME ~/.zshrc
@@ -47,6 +53,14 @@ grep -q KEEP_ME ~/.zshrc
 [ "$(git config --includes alias.co)" = checkout ]
 [ "$(PATH="$HOME/.local/bin:$PATH" python3 -c "import pyexpat, ssl, sys; print(sys.base_prefix)" | grep -c /uv/python/)" = 1 ]
 [ "$(getent passwd root | cut -d: -f7)" = "$(command -v zsh)" ]
+
+if [ "$DESKTOP" ]; then
+	ghostty --version | head -1
+	ghostty +show-config --changes-only=false | grep '^shell-integration-features = .*,ssh-env'
+else
+	[ ! -e ~/.config/ghostty ]
+	if command -v ghostty; then exit 1; fi
+fi
 
 cat >/tmp/check.zsh <<'ZSH'
 (( $+commands[bat] && $+commands[fd] && $+commands[starship] && $+commands[uv] )) || echo "missing command" >&2

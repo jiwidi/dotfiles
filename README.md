@@ -10,15 +10,16 @@ The script detects the platform and asks for confirmation. Then it clones this r
 
 ## Linux
 
-All Linux files are in `linux/`. Linux and macOS share `configs/starship/starship.toml`. The Linux installer:
+All Linux files are in `linux/`. Linux and macOS share `configs/starship/starship.toml` and `configs/ghostty/config`. The Linux installer:
 
 - installs packages with `apt-get`, and shows a warning for each package that the distribution does not have
 - installs Starship, uv and the default Python of uv in `~/.local/bin`
 - adds one `source` line to `~/.zshrc`, and does not change the rest of the file
 - adds `include.path` and `core.excludesFile` to `~/.gitconfig`
 - sets zsh as the default shell
+- installs Ghostty if the computer has a desktop. If the distribution does not have the package, the installer uses the community package from [mkasberg/ghostty-ubuntu](https://github.com/mkasberg/ghostty-ubuntu)
 
-GitHub Actions tests it in Ubuntu 24.04, Debian 12 and Debian 13 containers on each push. To run the same test locally, run `linux/test.sh`. The test requires Docker. To test the macOS installer in a temporary home folder with stub commands, run `./test-macos.sh`.
+GitHub Actions tests it in Ubuntu 24.04, Ubuntu 26.04, Debian 12 and Debian 13 containers on each push. To run the same test locally, run `linux/test.sh`. The test requires Docker. To test the macOS installer in a temporary home folder with stub commands, run `./test-macos.sh`.
 
 The other sections of this file are for macOS.
 
@@ -32,6 +33,7 @@ This dotfiles setup includes configurations for:
 - **📁 exa** - Better ls with colors and icons
 - **🔎 fd** - Better find command
 - **📝 Git** - Enhanced git configuration with delta and useful functions
+- **👻 Ghostty** - Terminal
 - **📊 htop** - System monitor with custom layout
 - **🍺 Homebrew** - Enhanced brew wrapper with additional commands
 - **🍎 macOS** - Comprehensive system defaults and optimizations

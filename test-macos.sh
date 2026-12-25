@@ -36,6 +36,7 @@ for run in 1 2; do
 done
 
 diff "$tmp/snapshot1" "$tmp/snapshot2"
+[ "$HOME/.config/ghostty/config" -ef "$dir/configs/ghostty/config" ]
 for file in .inputrc .config/bat/config; do
 	[ -L "$HOME/$file" ]
 	[ "$(cat "$HOME/$file".backup.*)" = mine ]

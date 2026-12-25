@@ -48,6 +48,45 @@ install_uv_python() {
 		echo "Warning: uv did not replace the python3 in ~/.local/bin"
 }
 
+install_ghostty_package() {
+	local releases=https://github.com/mkasberg/ghostty-ubuntu/releases codename tag deb
+	if [ -n "$(apt-cache show ghostty 2>/dev/null)" ]; then
+		as_root env DEBIAN_FRONTEND=noninteractive apt-get install -yq ghostty
+	elif [ "$(. /etc/os-release && echo "$ID")" = debian ]; then
+		codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
+		tag="$(curl -fsSLo /dev/null -w '%{url_effective}' "$releases/latest")" || return 1
+		tag="${tag##*/}"
+		deb="$(mktemp -d)/ghostty.deb"
+		chmod 755 "${deb%/*}"
+		curl -fsSLo "$deb" "$releases/download/$tag/ghostty_${tag%-*}.${tag##*-}_$(dpkg --print-architecture)_$codename.deb" &&
+			as_root env DEBIAN_FRONTEND=noninteractive apt-get install -yq "$deb"
+	else
+		as_root env DEBIAN_FRONTEND=noninteractive apt-get install -yq software-properties-common &&
+			as_root add-apt-repository -y ppa:mkasberg/ghostty-ubuntu &&
+			as_root env DEBIAN_FRONTEND=noninteractive apt-get install -yq ghostty
+	fi
+}
+
+install_ghostty() {
+	local config="$HOME/.config/ghostty/config" source="${dir%/linux}/configs/ghostty/config"
+	if ! compgen -G "/usr/share/*sessions/*.desktop" >/dev/null; then
+		echo "The installer skipped Ghostty, because this computer has no desktop."
+		return
+	fi
+
+	if ! command -v ghostty >/dev/null && ! install_ghostty_package; then
+		echo "Warning: the installer could not install Ghostty on this distribution."
+		return
+	fi
+
+	mkdir -p "${config%/*}"
+	if [ ! -e "$config" ]; then
+		ln -sfn "$source" "$config"
+	elif [ ! "$config" -ef "$source" ]; then
+		echo "Warning: the installer did not change $config, because it already exists."
+	fi
+}
+
 configure_git() {
 	git config --global --replace-all include.path "$dir/gitconfig" 'linux/gitconfig$'
 	git config --global core.excludesFile "$dir/gitignore"
@@ -75,6 +114,7 @@ install_packages
 link_debian_names
 install_starship
 install_uv_python
+install_ghostty
 configure_git
 configure_zsh
 
